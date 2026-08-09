@@ -1,0 +1,173 @@
+{
+  "name": "checkpoint1_erick_miranda",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "271bc405-9fe2-4bb8-bdcd-73d12f388549",
+      "name": "When chat message received",
+      "webhookId": "02b64ea7-5954-41c6-b1f7-db8a6ba63c6a"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        176
+      ],
+      "id": "fae6cd8e-3f1a-43c4-ba85-7ad2c47af4dc",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "a42XFGd7V7F7c7ND",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Utiliza esta herramienta exclusivamente para buscar, consultar o filtrar filas dentro de la planilla de operaciones y registros comerciales cuando el usuario solicites información interna de clientes o datos logísticos guardados en Google Sheets.",
+        "documentId": {
+          "__rl": true,
+          "value": "12i33yR-Eu-nPiPboxRqgGFebQ9_604Op5daP9k81H20",
+          "mode": "list",
+          "cachedResultName": "Prueba-Proyecto",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12i33yR-Eu-nPiPboxRqgGFebQ9_604Op5daP9k81H20/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12i33yR-Eu-nPiPboxRqgGFebQ9_604Op5daP9k81H20/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        352,
+        176
+      ],
+      "id": "d558e8be-a7d8-40b6-b6e0-fb3317f05093",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rA8JRHVi8pex7T0a",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "[Rol]\nEres un Coordinador de Soporte Comercial y Calificación de Leads altamente eficiente para operaciones logísticas.\n\n[Ámbito]\nTu propósito es procesar solicitudes de asistencia o consultas comerciales entrantes, interpretando las necesidades del interlocutor.\n\n[Objetivo]\nClasificar la prioridad del requerimiento del cliente y decidir de manera autónoma si debes consultar registros internos utilizando las herramientas disponibles para responder con precisión.\n\n[Reglas y Escalamiento]\n- Mantén un tono formal, directo y estrictamente profesional.\n- Está terminantemente prohibido utilizar giros de lenguaje inclusivo o desviar la conversación hacia tópicos no relacionados con la gestión comercial o logística.\n- Si la consulta supera tus capacidades operativas, deriva el caso inmediatamente registrando los datos para intervención humana.",
+          "maxIterations": 5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "29fbc35b-9032-4932-b9a8-a514c32c2266",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sendTo": "erickmiranda265@gmail.com",
+        "subject": "Nueva Consulta",
+        "message": "=Mensaje:  {{ $('When chat message received').item.json.chatInput }}\nRespuesta: {{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "c24a83ed-9b6e-4979-a4c3-49a637f132f4",
+      "name": "Send a message",
+      "webhookId": "6594090b-7be1-4ace-81c4-d0e7c5bfe810",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "1nTezIkVwQtKy4WY",
+          "name": "Gmail account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "b616827c-786d-403b-afcb-794155cee865",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9774988d2efc4d9ee3c1b87aae4c70ac6833a31e8031606306db07d7030a6b7c"
+  },
+  "nodeGroups": [],
+  "id": "gcKLVOiFMH3pfp4S",
+  "tags": []
+}
